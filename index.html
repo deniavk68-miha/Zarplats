@@ -1,0 +1,246 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Калькулятор зарплаты (MDL)</title>
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Зарплата" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23059669'/%3E%3Ctext x='64' y='78' font-family='Arial,sans-serif' font-size='44' font-weight='bold' text-anchor='middle' fill='%23ffffff'%3EMDL%3C/text%3E%3C/svg%3E" />
+  <style>
+    :root { color-scheme: dark; --bg: #0f172a; --card: #1e293b; --line: #334155; --text: #f8fafc; --muted: #94a3b8; --accent: #059669; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, Roboto, Arial, sans-serif; background: var(--bg); color: var(--text); padding: 14px 14px 40px; }
+    .wrap { max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    h1 { margin: 0; font-size: 22px; text-align: center; }
+    .sub { margin: 4px 0 0; font-size: 12px; color: var(--muted); text-align: center; }
+    .hero { background: linear-gradient(135deg, #065f46, #0f766e); border: 1px solid rgba(52,211,153,.35); border-radius: 18px; padding: 18px; text-align: center; }
+    .hero-lbl { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .9; }
+    .hero-val { font-size: 36px; font-weight: 800; margin: 6px 0; font-variant-numeric: tabular-nums; }
+    .hero-sub { font-size: 13px; opacity: .9; font-variant-numeric: tabular-nums; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+    .btn-toggle { width: 100%; background: none; border: 0; color: var(--text); font-size: 15px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; padding: 2px 0; cursor: pointer; }
+    .settings-body { display: none; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .settings-body.open { display: block; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input[type="number"] { width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; font-variant-numeric: tabular-nums; }
+    .row-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-weight: 700; font-size: 15px; }
+    .badge { font-size: 11px; color: #6ee7b7; background: rgba(16,185,129,.15); padding: 3px 8px; border-radius: 999px; }
+    .stepper { display: grid; grid-template-columns: 52px 1fr 52px; gap: 8px; margin-bottom: 12px; }
+    .stepper button { background: #0f172a; color: var(--text); border: 1px solid var(--line); border-radius: 12px; font-size: 22px; font-weight: 700; cursor: pointer; }
+    .stepper input { text-align: center; font-weight: 700; }
+    .btn-reset { margin-top: 10px; width: 100%; padding: 9px; border-radius: 10px; border: 1px solid var(--line); background: #0f172a; color: var(--text); font-size: 13px; cursor: pointer; }
+    .breakdown { font-size: 13px; color: var(--muted); display: flex; flex-direction: column; gap: 6px; }
+    .breakdown div { display: flex; justify-content: space-between; gap: 8px; }
+    .breakdown strong { color: var(--text); font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Калькулятор зарплаты</h1>
+      <p class="sub">Молдова (MDL) · ночные +50% · доп. смены 12 ч день</p>
+    </header>
+
+
+    <section class="hero">
+      <div class="hero-lbl">К выплате (на руки)</div>
+      <div class="hero-val" id="resNet">0.00 MDL</div>
+      <div class="hero-sub" id="resGross">Брутто: 0.00 MDL</div>
+    </section>
+
+
+    <section class="card">
+      <button type="button" class="btn-toggle" id="btnSettings" aria-expanded="false">
+        <span>Настройки тарифа</span>
+        <span id="arrowSettings">▾</span>
+      </button>
+      <div class="settings-body" id="settingsBody">
+        <div class="grid2">
+          <div>
+            <label for="rate">Часовой тариф (MDL)</label>
+            <input type="number" id="rate" step="0.5" min="0" value="50" />
+          </div>
+          <div>
+            <label for="shiftHours">Часов в смене</label>
+            <input type="number" id="shiftHours" step="1" min="1" value="24" />
+          </div>
+          <div>
+            <label for="nightHours">Ночных часов в смене</label>
+            <input type="number" id="nightHours" step="0.5" min="0" value="8" />
+          </div>
+          <div>
+            <label for="nightAdd">Надбавка за ночь (доля)</label>
+            <input type="number" id="nightAdd" step="0.1" min="0" value="0.5" />
+          </div>
+          <div>
+            <label for="exempt">Необлагаемый минимум</label>
+            <input type="number" id="exempt" step="50" min="0" value="3500" />
+          </div>
+        </div>
+        <button type="button" class="btn-reset" id="btnResetNight">Сбросить ночной = +50%</button>
+      </div>
+    </section>
+
+
+    <section class="card">
+      <div class="row-title">
+        <span>Данные за месяц</span>
+        <span class="badge">Автосохранение</span>
+      </div>
+
+
+      <label for="shifts">Основные смены</label>
+      <div class="stepper">
+        <button type="button" data-step="shifts:-1">−</button>
+        <input type="number" id="shifts" min="0" step="1" value="8" />
+        <button type="button" data-step="shifts:1">+</button>
+      </div>
+
+
+      <label for="extraShifts">Доп. смены (12 ч, только день)</label>
+      <div class="stepper">
+        <button type="button" data-step="extraShifts:-1">−</button>
+        <input type="number" id="extraShifts" min="0" step="1" value="0" />
+        <button type="button" data-step="extraShifts:1">+</button>
+      </div>
+
+
+      <label for="overtime">Переработка (часы, по тарифу)</label>
+      <div class="stepper">
+        <button type="button" data-step="overtime:-1">−</button>
+        <input type="number" id="overtime" min="0" step="1" value="25" />
+        <button type="button" data-step="overtime:1">+</button>
+      </div>
+
+
+      <div class="grid2">
+        <div>
+          <label for="bonus">Бонус (в брутто)</label>
+          <input type="number" id="bonus" min="0" step="50" value="700" />
+        </div>
+        <div>
+          <label for="extraBonus">Доп. премия (в брутто)</label>
+          <input type="number" id="extraBonus" min="0" step="50" value="0" />
+        </div>
+      </div>
+    </section>
+
+
+    <section class="card">
+      <div class="row-title"><span>Детализация</span></div>
+      <div class="breakdown">
+        <div><span>Основные смены</span><strong id="bShifts">0.00</strong></div>
+        <div><span>Ночная доплата</span><strong id="bNight">0.00</strong></div>
+        <div><span>Доп. смены (12 ч день)</span><strong id="bExtra">0.00</strong></div>
+        <div><span>Переработка (×1)</span><strong id="bOver">0.00</strong></div>
+        <div><span>Бонусы и премии</span><strong id="bBonus">0.00</strong></div>
+        <div><span>Медстраховка (−9%)</span><strong id="bMed">0.00</strong></div>
+        <div><span>Подоходный (−12%)</span><strong id="bTax">0.00</strong></div>
+      </div>
+    </section>
+  </div>
+
+
+  <script>
+    const STORAGE_KEY = 'mdl_salary_calc_v1';
+    const ids = ['rate','shiftHours','nightHours','nightAdd','exempt','shifts','extraShifts','overtime','bonus','extraBonus'];
+    const el = id => document.getElementById(id);
+    const num = id => { const v = parseFloat(el(id).value); return Number.isFinite(v) && v >= 0 ? v : 0; };
+    const fmt = v => v.toFixed(2) + ' MDL';
+
+
+    function saveState() {
+      const data = {};
+      ids.forEach(id => { data[id] = el(id).value; });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+    }
+
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        ids.forEach(id => { if (data[id] !== undefined) el(id).value = data[id]; });
+      } catch (_) {}
+    }
+
+
+    function calc() {
+      const rate = num('rate');
+      const shiftHours = num('shiftHours');
+      const nightHours = num('nightHours');
+      const nightAdd = num('nightAdd');
+      const exempt = num('exempt');
+      const shifts = num('shifts');
+      const extraShifts = num('extraShifts');
+      const overtime = num('overtime');
+      const bonus = num('bonus') + num('extraBonus');
+
+
+      const basePay = shifts * shiftHours * rate;
+      const nightPay = shifts * nightHours * rate * nightAdd;
+      const extraPay = extraShifts * 12 * rate;
+      const overPay = overtime * rate;
+      const gross = basePay + nightPay + extraPay + overPay + bonus;
+
+
+      const med = gross * 0.09;
+      const afterMed = gross - med;
+      const taxable = Math.max(0, afterMed - exempt);
+      const tax = taxable * 0.12;
+      const net = Math.max(0, afterMed - tax);
+
+
+      el('resNet').textContent = fmt(net);
+      el('resGross').textContent = 'Брутто: ' + fmt(gross);
+      el('bShifts').textContent = fmt(basePay);
+      el('bNight').textContent = fmt(nightPay);
+      el('bExtra').textContent = fmt(extraPay);
+      el('bOver').textContent = fmt(overPay);
+      el('bBonus').textContent = fmt(bonus);
+      el('bMed').textContent = '-' + fmt(med);
+      el('bTax').textContent = '-' + fmt(tax);
+      saveState();
+    }
+
+
+    el('btnSettings').addEventListener('click', () => {
+      const body = el('settingsBody');
+      const open = body.classList.toggle('open');
+      el('btnSettings').setAttribute('aria-expanded', String(open));
+      el('arrowSettings').textContent = open ? '▴' : '▾';
+    });
+
+
+    el('btnResetNight').addEventListener('click', () => {
+      el('nightAdd').value = '0.5';
+      calc();
+    });
+
+
+    document.querySelectorAll('[data-step]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const [id, deltaStr] = btn.getAttribute('data-step').split(':');
+        const next = Math.max(0, num(id) + parseFloat(deltaStr));
+        el(id).value = String(next);
+        calc();
+      });
+    });
+
+
+    ids.forEach(id => {
+      el(id).addEventListener('input', calc);
+      el(id).addEventListener('change', calc);
+    });
+
+
+    loadState();
+    calc();
+  </script>
+</body>
+</html>
