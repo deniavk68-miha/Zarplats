@@ -276,7 +276,7 @@
       </div>
 
       <div class="stepper-block">
-        <span class="lbl">Ночные часы (надбавка +50%)</span>
+        <span class="lbl">Ночные часы (тариф × 1.5)</span>
         <div class="stepper">
           <button type="button" class="step-btn" data-step="nightHours:-1">−</button>
           <input type="number" id="nightHours" class="num-input" min="0" step="0.5" value="0" />
@@ -307,11 +307,11 @@
         <div class="card-title">📊 Общие результаты</div>
       </div>
       <div class="res-list">
-        <div class="res-row"><span>Всего часов (осн. + доп. + перер.)</span><strong id="outTotalHours">0 ч</strong></div>
+        <div class="res-row"><span>Всего часов (осн. + доп. + перер. + ноч.)</span><strong id="outTotalHours">0 ч</strong></div>
         <div class="res-row"><span>Основные смены</span><strong id="outBasePay">0.00 MDL</strong></div>
         <div class="res-row"><span>Доп. смены</span><strong id="outExtraPay">0.00 MDL</strong></div>
         <div class="res-row"><span>Переработка / праздничные</span><strong id="outOverPay">0.00 MDL</strong></div>
-        <div class="res-row"><span>Ночные (+50%)</span><strong id="outNightPay">0.00 MDL</strong></div>
+        <div class="res-row"><span>Ночные (тариф +50%)</span><strong id="outNightPay">0.00 MDL</strong></div>
         <div class="res-row"><span>Бонус и доп. премия</span><strong id="outBonuses">0.00 MDL</strong></div>
         <div class="res-sep"></div>
         <div class="res-row"><span>Начислено (брутто)</span><strong id="outGrossRow">0.00 MDL</strong></div>
@@ -367,11 +367,11 @@
       const overtimeHours = num("overtimeHours");
       const nightHours = num("nightHours");
 
-      const totalHours = baseShifts * baseHours + extraShifts * extraHours + overtimeHours;
+      const totalHours = baseShifts * baseHours + extraShifts * extraHours + overtimeHours + nightHours;
       const basePay = baseShifts * baseHours * rate;
       const extraPay = extraShifts * extraHours * rate;
       const overPay = overtimeHours * rate * holMult;
-      const nightPay = nightHours * rate * 0.5;
+      const nightPay = nightHours * rate * 1.5;
       const bonuses = num("bonus") + num("extraBonus");
 
       const gross = basePay + extraPay + overPay + nightPay + bonuses;
