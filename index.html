@@ -2,316 +2,429 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Калькулятор зарплаты</title>
+  <meta name="theme-color" content="#0b1324" />
   <style>
     :root {
-      --bg: #0f172a;
-      --panel: #111827;
-      --card: #1e293b;
-      --line: #334155;
-      --text: #f8fafc;
+      --bg: #0b1324;
+      --surface: #131d33;
+      --card: #17223b;
+      --input: #0e172a;
+      --line: #273654;
+      --text: #f1f5f9;
       --muted: #94a3b8;
-      --accent: #10b981;
-      --accent-dark: #065f46;
+      --green-1: #0f9d68;
+      --green-2: #0a7a52;
+      --accent: #38bdf8;
       --warn: #f59e0b;
-      --blue: #38bdf8;
-      --danger: #ef4444;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       margin: 0;
+      font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      font-family: system-ui, -apple-system, Roboto, Arial, sans-serif;
-      padding: 16px 12px 56px;
+      padding: 16px 12px 48px;
     }
-    .wrap {
-      max-width: 760px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-    h1 {
-      margin: 0;
-      font-size: 22px;
+    .wrap { max-width: 540px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    header { text-align: center; }
+    h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em; }
+    .sub { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+    .hero {
+      background: linear-gradient(160deg, var(--green-1), var(--green-2));
+      border-radius: 18px;
+      padding: 22px 16px;
       text-align: center;
+      box-shadow: 0 10px 24px rgba(10, 122, 82, 0.25);
     }
-    .panel {
-      background: var(--panel);
+    .hero-lbl { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.9; }
+    .hero-val { font-size: 40px; font-weight: 800; margin: 6px 0 4px; font-variant-numeric: tabular-nums; }
+    .hero-gross { font-size: 15px; opacity: 0.92; font-variant-numeric: tabular-nums; }
+
+    .card {
+      background: var(--card);
       border: 1px solid var(--line);
-      border-radius: 14px;
+      border-radius: 16px;
       padding: 14px;
     }
-    .panel-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      margin-bottom: 10px;
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    input {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 9px 10px;
-      font-size: 15px;
-      font-weight: 600;
-      width: 100%;
-    }
-    .quick-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    button {
-      border: 1px solid var(--line);
-      background: var(--card);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 13px;
+    details.card { padding: 0; overflow: hidden; }
+    details.card > summary {
+      list-style: none;
+      padding: 14px 16px;
+      font-size: 16px;
       font-weight: 700;
       cursor: pointer;
-      flex: 1 1 160px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
-    button:active { transform: scale(0.99); }
-    .btn-hol-day { border-color: var(--blue); color: #bae6fd; }
-    .btn-hol-24  { border-color: var(--warn); color: #fde68a; }
-    .btn-night   { border-color: var(--accent); color: #a7f3d0; }
-    .btn-del     {
-      flex: 0 0 auto;
-      padding: 5px 9px;
+    details.card > summary::-webkit-details-marker { display: none; }
+    .details-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+    .pill {
       font-size: 12px;
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 4px 10px;
     }
-    .extras {
+
+    .stepper-block { margin-bottom: 12px; }
+    .stepper-block:last-child { margin-bottom: 0; }
+    .lbl { font-size: 14px; color: #cbd5e1; margin-bottom: 6px; display: block; }
+    .stepper {
+      display: grid;
+      grid-template-columns: 56px 1fr 56px;
+      gap: 8px;
+      align-items: center;
+    }
+    .step-btn {
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 24px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .step-btn:active { background: #233354; }
+    .num-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--text);
+      font-size: 20px;
+      font-weight: 700;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      outline: none;
+    }
+    .num-input:focus { border-color: var(--accent); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .field-input {
+      width: 100%;
+      height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--input);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      padding: 0 12px;
+      outline: none;
+    }
+    .field-input:focus { border-color: var(--accent); }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
       margin-top: 10px;
+    }
+    .q-btn {
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      line-height: 1.25;
+      cursor: pointer;
+      text-align: center;
+    }
+    .q-btn:active { transform: scale(0.98); }
+    .q-hol-day { border-color: rgba(56, 189, 248, 0.5); color: #bae6fd; }
+    .q-hol-24  { border-color: rgba(245, 158, 11, 0.55); color: #fde68a; }
+    .q-night   { border-color: rgba(16, 185, 129, 0.55); color: #a7f3d0; }
+
+    .res-list {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 7px;
+      font-size: 14px;
     }
-    .extra-row {
+    .res-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 13px;
+      color: var(--muted);
     }
-    .extra-sub { color: var(--muted); font-size: 12px; }
-    .row {
-      display: flex;
-      justify-content: space-between;
-      padding: 7px 0;
-      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
-      font-size: 14px;
+    .res-row strong {
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
-    .row:last-child { border-bottom: 0; }
-    .total-box {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.16), rgba(6, 95, 70, 0.25));
-      border: 1px solid var(--accent);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 12px;
+    .res-sep {
+      border-top: 1px dashed var(--line);
+      margin: 4px 0;
     }
-    .total-label { font-size: 14px; color: #a7f3d0; font-weight: 700; }
-    .total-val { font-size: 26px; font-weight: 800; color: #ecfdf5; }
-    @media (max-width: 560px) {
-      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    .res-row.net {
+      font-size: 16px;
+      color: #a7f3d0;
+      font-weight: 700;
+      padding-top: 4px;
+    }
+    .res-row.net strong {
+      color: #34d399;
+      font-size: 18px;
+    }
+    .res-row.minus strong {
+      color: #fca5a5;
     }
   </style>
 </head>
 <body>
   <div class="wrap">
-    <h1>Калькулятор зарплаты</h1>
+    <header>
+      <h1>Калькулятор зарплаты</h1>
+      <p class="sub" id="subtitle">Молдова (MDL) · ночные +50% · доп. смены 12 ч день</p>
+    </header>
 
-    <div class="panel">
-      <div class="panel-title">Быстрое добавление</div>
-      <div class="quick-btns">
-        <button type="button" class="btn-hol-day" id="addHolDay">+ Праздничная: дневная</button>
-        <button type="button" class="btn-hol-24" id="addHolSutki">+ Праздничная: сутки</button>
-        <button type="button" class="btn-night" id="addNight">+ Добавить ночную</button>
-      </div>
-      <div class="grid-2" style="margin-top: 10px;">
-        <label>
-          Часов ночных (для кнопки)
-          <input type="number" id="nightHours" step="0.5" value="8" />
-        </label>
-        <label>
-          Надбавка за ночь (доля, напр. 0.5)
-          <input type="number" id="nightBonus" step="0.05" value="0.5" />
-        </label>
-      </div>
-      <div class="extras" id="extrasBox"></div>
-    </div>
+    <section class="hero">
+      <div class="hero-lbl">К выплате (на руки)</div>
+      <div class="hero-val" id="outNet">0.00 MDL</div>
+      <div class="hero-gross" id="outGross">Брутто: 0.00 MDL</div>
+    </section>
 
-    <div class="panel">
-      <div class="panel-title">Смены и ставка</div>
-      <div class="grid-3">
-        <label>Ставка / час (MDL) <input type="number" id="rate" step="0.01" value="60" /></label>
-        <label>Часов в дневной <input type="number" id="dayH" step="0.5" value="12" /></label>
-        <label>Часов в сутках <input type="number" id="sutkiH" step="0.5" value="24" /></label>
+    <details class="card">
+      <summary>⚙️ Настройки тарифа</summary>
+      <div class="details-body">
+        <div class="grid-2">
+          <div>
+            <span class="lbl">Часовая ставка (MDL)</span>
+            <input type="number" id="rate" class="field-input" step="0.5" value="60" />
+          </div>
+          <div>
+            <span class="lbl">Часов в осн. смене</span>
+            <input type="number" id="baseHours" class="field-input" step="1" value="24" />
+          </div>
+          <div>
+            <span class="lbl">Часов в доп. смене</span>
+            <input type="number" id="extraHours" class="field-input" step="1" value="12" />
+          </div>
+          <div>
+            <span class="lbl">Ночных часов в смене</span>
+            <input type="number" id="nightPerShift" class="field-input" step="0.5" value="8" />
+          </div>
+          <div>
+            <span class="lbl">Медстрах (%)</span>
+            <input type="number" id="medPct" class="field-input" step="0.5" value="9" />
+          </div>
+          <div>
+            <span class="lbl">Освобождение (MDL)</span>
+            <input type="number" id="exempt" class="field-input" step="50" value="3500" />
+          </div>
+          <div>
+            <span class="lbl">Подоходный (%)</span>
+            <input type="number" id="taxPct" class="field-input" step="0.5" value="12" />
+          </div>
+          <div>
+            <span class="lbl">Коэфф. праздника</span>
+            <input type="number" id="holMult" class="field-input" step="0.5" value="2" />
+          </div>
+        </div>
       </div>
-      <div class="grid-3" style="margin-top: 10px;">
-        <label>Суток <input type="number" id="sutkiCount" min="0" value="0" /></label>
-        <label>Дневных <input type="number" id="dayCount" min="0" value="0" /></label>
-        <label>Коэфф. праздника <input type="number" id="holMult" step="0.5" value="2" /></label>
-      </div>
-    </div>
+    </details>
 
-    <div class="panel">
-      <div class="panel-title">Налоги и удержания</div>
-      <div class="grid-3">
-        <label>Медстрах (%) <input type="number" id="medPct" step="0.5" value="9" /></label>
-        <label>Освобождение (MDL) <input type="number" id="exempt" step="50" value="3500" /></label>
-        <label>Подоходный (%) <input type="number" id="taxPct" step="0.5" value="12" /></label>
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📝 Данные за месяц</div>
+        <span class="pill">Автосохранение</span>
       </div>
-    </div>
 
-    <div class="panel">
-      <div class="row"><span>Начислено всего</span><strong id="grossOut">0.00 MDL</strong></div>
-      <div class="row"><span>Доп. (праздник / ночь)</span><span id="extrasOut">0.00 MDL</span></div>
-      <div class="row"><span>Медстрах</span><span id="medOut">0.00 MDL</span></div>
-      <div class="row"><span>База налогообложения</span><span id="baseOut">0.00 MDL</span></div>
-      <div class="row"><span>Подоходный налог</span><span id="taxOut">0.00 MDL</span></div>
-      <div style="margin-top: 10px;">
-        <button type="button" id="clearExtras">Очистить быстрые добавления</button>
+      <div class="stepper-block">
+        <span class="lbl">Основные смены</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="baseShifts:-1">−</button>
+          <input type="number" id="baseShifts" class="num-input" min="0" value="8" />
+          <button type="button" class="step-btn" data-step="baseShifts:1">+</button>
+        </div>
       </div>
-    </div>
 
-    <div class="total-box">
-      <div class="total-label">Итого к выплате</div>
-      <div class="total-val" id="netOut">0.00 MDL</div>
-    </div>
+      <div class="stepper-block">
+        <span class="lbl">Доп. смены (12 ч, только день)</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="extraShifts:-1">−</button>
+          <input type="number" id="extraShifts" class="num-input" min="0" value="0" />
+          <button type="button" class="step-btn" data-step="extraShifts:1">+</button>
+        </div>
+      </div>
+
+      <div class="stepper-block">
+        <span class="lbl">Переработка (часы, тариф × 2)</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="overtimeHours:-1">−</button>
+          <input type="number" id="overtimeHours" class="num-input" min="0" value="25" />
+          <button type="button" class="step-btn" data-step="overtimeHours:1">+</button>
+        </div>
+      </div>
+
+      <div class="stepper-block">
+        <span class="lbl">Ночные часы (надбавка +50%)</span>
+        <div class="stepper">
+          <button type="button" class="step-btn" data-step="nightHours:-1">−</button>
+          <input type="number" id="nightHours" class="num-input" min="0" step="0.5" value="0" />
+          <button type="button" class="step-btn" data-step="nightHours:1">+</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top: 12px;">
+        <div>
+          <span class="lbl">Бонус (в брутто)</span>
+          <input type="number" id="bonus" class="field-input" value="700" />
+        </div>
+        <div>
+          <span class="lbl">Доп. премия (в брутто)</span>
+          <input type="number" id="extraBonus" class="field-input" value="0" />
+        </div>
+      </div>
+
+      <div class="quick-grid">
+        <button type="button" class="q-btn q-hol-day" id="btnHolDay">+ Праздничная:<br>дневная</button>
+        <button type="button" class="q-btn q-hol-24" id="btnHol24">+ Праздничная:<br>сутки</button>
+        <button type="button" class="q-btn q-night" id="btnNight">+ Добавить<br>ночную</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div class="card-title">📊 Общие результаты</div>
+      </div>
+      <div class="res-list">
+        <div class="res-row"><span>Всего часов (осн. + доп. + перер.)</span><strong id="outTotalHours">0 ч</strong></div>
+        <div class="res-row"><span>Основные смены</span><strong id="outBasePay">0.00 MDL</strong></div>
+        <div class="res-row"><span>Доп. смены</span><strong id="outExtraPay">0.00 MDL</strong></div>
+        <div class="res-row"><span>Переработка / праздничные</span><strong id="outOverPay">0.00 MDL</strong></div>
+        <div class="res-row"><span>Ночные (+50%)</span><strong id="outNightPay">0.00 MDL</strong></div>
+        <div class="res-row"><span>Бонус и доп. премия</span><strong id="outBonuses">0.00 MDL</strong></div>
+        <div class="res-sep"></div>
+        <div class="res-row"><span>Начислено (брутто)</span><strong id="outGrossRow">0.00 MDL</strong></div>
+        <div class="res-row minus"><span>Медстрах (9%)</span><strong id="outMed">0.00 MDL</strong></div>
+        <div class="res-row"><span>Налогооблагаемая база</span><strong id="outBase">0.00 MDL</strong></div>
+        <div class="res-row minus"><span>Подоходный налог (12%)</span><strong id="outTax">0.00 MDL</strong></div>
+        <div class="res-sep"></div>
+        <div class="res-row net"><span>Итого к выплате (на руки)</span><strong id="outNetRow">0.00 MDL</strong></div>
+      </div>
+    </section>
   </div>
 
   <script>
-    const KEY = "salary_calc_dark_v1";
-    const fields = ["rate", "dayH", "sutkiH", "sutkiCount", "dayCount", "holMult", "nightHours", "nightBonus", "medPct", "exempt", "taxPct"];
-    let extras = [];
+    const STORAGE_KEY = "salary_md_calc_v1";
+    const ids = [
+      "rate", "baseHours", "extraHours", "nightPerShift",
+      "medPct", "exempt", "taxPct", "holMult",
+      "baseShifts", "extraShifts", "overtimeHours", "nightHours",
+      "bonus", "extraBonus"
+    ];
 
     const num = id => Number(document.getElementById(id).value) || 0;
-    const money = v => `${v.toFixed(2)} MDL`;
+    const setVal = (id, v) => { document.getElementById(id).value = Math.max(0, v); };
+    const fmt = v => `${v.toFixed(2)} MDL`;
 
     function save() {
-      const state = { extras };
-      fields.forEach(id => state[id] = document.getElementById(id).value);
-      localStorage.setItem(KEY, JSON.stringify(state));
+      const obj = {};
+      ids.forEach(id => obj[id] = document.getElementById(id).value);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
     }
 
     function load() {
       try {
-        const raw = localStorage.getItem(KEY);
+        const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
-        const state = JSON.parse(raw);
-        fields.forEach(id => {
-          if (state[id] !== undefined) document.getElementById(id).value = state[id];
+        const obj = JSON.parse(raw);
+        ids.forEach(id => {
+          if (obj[id] !== undefined) document.getElementById(id).value = obj[id];
         });
-        if (Array.isArray(state.extras)) extras = state.extras;
       } catch (_) {}
     }
 
-    function extraSum(item) {
-      const r = num("rate");
-      if (item.type === "hol_day") return r * num("dayH") * num("holMult");
-      if (item.type === "hol_24")  return r * num("sutkiH") * num("holMult");
-      if (item.type === "night")   return r * item.hours * item.bonus;
-      return 0;
-    }
-
-    function renderExtras() {
-      const box = document.getElementById("extrasBox");
-      if (!extras.length) {
-        box.innerHTML = "";
-        return;
-      }
-      box.innerHTML = extras.map((item, i) => `
-        <div class="extra-row">
-          <div>
-            <strong>${item.title}</strong>
-            <div class="extra-sub">${item.info} · +${money(extraSum(item))}</div>
-          </div>
-          <button type="button" class="btn-del" data-i="${i}">✕</button>
-        </div>
-      `).join("");
-      box.querySelectorAll("[data-i]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          extras.splice(Number(btn.dataset.i), 1);
-          calc();
-        });
-      });
-    }
-
     function calc() {
-      const r = num("rate");
-      const baseGross = num("sutkiCount") * num("sutkiH") * r + num("dayCount") * num("dayH") * r;
-      const exGross = extras.reduce((s, item) => s + extraSum(item), 0);
-      const gross = baseGross + exGross;
+      const rate = num("rate");
+      const baseHours = num("baseHours");
+      const extraHours = num("extraHours");
+      const holMult = num("holMult") || 2;
+      const medPct = num("medPct");
+      const taxPct = num("taxPct");
 
-      const med = gross * (num("medPct") / 100);
-      const base = Math.max(0, gross - med - num("exempt"));
-      const tax = base * (num("taxPct") / 100);
+      const baseShifts = num("baseShifts");
+      const extraShifts = num("extraShifts");
+      const overtimeHours = num("overtimeHours");
+      const nightHours = num("nightHours");
+
+      const totalHours = baseShifts * baseHours + extraShifts * extraHours + overtimeHours;
+      const basePay = baseShifts * baseHours * rate;
+      const extraPay = extraShifts * extraHours * rate;
+      const overPay = overtimeHours * rate * holMult;
+      const nightPay = nightHours * rate * 0.5;
+      const bonuses = num("bonus") + num("extraBonus");
+
+      const gross = basePay + extraPay + overPay + nightPay + bonuses;
+      const med = gross * (medPct / 100);
+      const taxable = Math.max(0, gross - med - num("exempt"));
+      const tax = taxable * (taxPct / 100);
       const net = Math.max(0, gross - med - tax);
 
-      document.getElementById("grossOut").textContent = money(gross);
-      document.getElementById("extrasOut").textContent = money(exGross);
-      document.getElementById("medOut").textContent = money(med);
-      document.getElementById("baseOut").textContent = money(base);
-      document.getElementById("taxOut").textContent = money(tax);
-      document.getElementById("netOut").textContent = money(net);
+      document.getElementById("subtitle").textContent =
+        `Молдова (MDL) · ночные +50% · доп. смены ${extraHours} ч день`;
+      document.getElementById("outGross").textContent = `Брутто: ${fmt(gross)}`;
+      document.getElementById("outNet").textContent = fmt(net);
 
-      renderExtras();
+      document.getElementById("outTotalHours").textContent = `${totalHours} ч`;
+      document.getElementById("outBasePay").textContent = fmt(basePay);
+      document.getElementById("outExtraPay").textContent = fmt(extraPay);
+      document.getElementById("outOverPay").textContent = fmt(overPay);
+      document.getElementById("outNightPay").textContent = fmt(nightPay);
+      document.getElementById("outBonuses").textContent = fmt(bonuses);
+      document.getElementById("outGrossRow").textContent = fmt(gross);
+      document.getElementById("outMed").textContent = `−${fmt(med)}`;
+      document.getElementById("outBase").textContent = fmt(taxable);
+      document.getElementById("outTax").textContent = `−${fmt(tax)}`;
+      document.getElementById("outNetRow").textContent = fmt(net);
+
       save();
     }
 
-    document.getElementById("addHolDay").addEventListener("click", () => {
-      extras.push({ type: "hol_day", title: "Праздничная: дневная", info: `${num("dayH")} ч × ${num("holMult")}` });
-      calc();
+    document.querySelectorAll("[data-step]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const [id, delta] = btn.dataset.step.split(":");
+        const step = id === "nightHours" ? Number(delta) * 0.5 : Number(delta);
+        setVal(id, num(id) + step);
+        calc();
+      });
     });
-    document.getElementById("addHolSutki").addEventListener("click", () => {
-      extras.push({ type: "hol_24", title: "Праздничная: сутки", info: `${num("sutkiH")} ч × ${num("holMult")}` });
-      calc();
-    });
-    document.getElementById("addNight").addEventListener("click", () => {
-      const hours = Math.max(0.5, num("nightHours"));
-      const bonus = Math.max(0, num("nightBonus"));
-      extras.push({ type: "night", title: "Ночная смена", hours, bonus, info: `${hours} ч × +${Math.round(bonus * 100)}%` });
-      calc();
-    });
-    document.getElementById("clearExtras").addEventListener("click", () => {
-      extras = [];
+
+    document.getElementById("btnHolDay").addEventListener("click", () => {
+      setVal("overtimeHours", num("overtimeHours") + (num("extraHours") || 12));
       calc();
     });
 
-    fields.forEach(id => document.getElementById(id).addEventListener("input", calc));
+    document.getElementById("btnHol24").addEventListener("click", () => {
+      setVal("overtimeHours", num("overtimeHours") + (num("baseHours") || 24));
+      calc();
+    });
+
+    document.getElementById("btnNight").addEventListener("click", () => {
+      setVal("nightHours", num("nightHours") + (num("nightPerShift") || 8));
+      calc();
+    });
+
+    ids.forEach(id => document.getElementById(id).addEventListener("input", calc));
     load();
     calc();
   </script>
